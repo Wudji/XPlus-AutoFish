@@ -153,8 +153,9 @@ public class Autofish {
                 detectOpenWater(client.player.fishing);
             }
             //queue actions
-            queueRodSwitch();
-            queueRecast();
+            long recastDelay = getRandomDelay();
+            queueRodSwitch(recastDelay);
+            queueRecast(recastDelay);
             modAutofish.getScheduler().scheduleAction(ActionType.REEL_IN, modAutofish.getConfig().getReelInDelay(), () -> {
                 for (int i = 0; i < modAutofish.getConfig().getReelInCount(); i++) {
                     useRod();
@@ -164,7 +165,11 @@ public class Autofish {
     }
 
     public void queueRecast() {
-        modAutofish.getScheduler().scheduleAction(ActionType.RECAST, getRandomDelay()
+        queueRecast(getRandomDelay());
+    }
+
+    private void queueRecast(long recastDelay) {
+        modAutofish.getScheduler().scheduleAction(ActionType.RECAST, recastDelay
                 + modAutofish.getConfig().getReelInDelay(), () -> {
             //State checks to ensure we can still fish once this runs
             if(hookExists) return;
@@ -175,8 +180,8 @@ public class Autofish {
         });
     }
 
-    private void queueRodSwitch(){
-        modAutofish.getScheduler().scheduleAction(ActionType.ROD_SWITCH, (long) (getRandomDelay() * 0.83)
+    private void queueRodSwitch(long recastDelay){
+        modAutofish.getScheduler().scheduleAction(ActionType.ROD_SWITCH, (long) (recastDelay * 0.83)
                 + modAutofish.getConfig().getReelInDelay(), () -> {
             if(!modAutofish.getConfig().isMultiRod()) return;
 
