@@ -3,8 +3,6 @@ package troy.autofish;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -23,13 +21,13 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.util.StringUtil;
 import net.minecraft.util.Util;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 import troy.autofish.config.Config;
+import troy.autofish.mixin.FishingHookAccessor;
 import troy.autofish.monitor.FishMonitorMP;
 import troy.autofish.monitor.FishMonitorMPMotion;
 import troy.autofish.monitor.FishMonitorMPSound;
@@ -190,44 +188,15 @@ public class Autofish {
     }
 
     private void detectOpenWater(FishingHook bobber){
-        /*
-         * To catch items in the treasure category, the bobber must be in open water,
-         * defined as the 5×4×5 vicinity around the bobber resting on the water surface
-         * (2 blocks away horizontally, 2 blocks above the water surface, and 2 blocks deep).
-         * Each horizontal layer in this area must consist only of air and lily pads or water source blocks,
-         * waterlogged blocks without collision (such as signs, kelp, or coral fans), and bubble columns.
-         * (from Minecraft wiki)
-         * */
         if(!modAutofish.getConfig().isOpenWaterDetectEnabled()) return;
 
-        BlockPos bobberPos = bobber.blockPosition();
-        for(int yOffset = -2; yOffset <= 2; yOffset++){
-            if (!isOpenWaterLayer(bobber, bobberPos, yOffset)) {
-                notifyOpenWaterFailure(bobber);
-                return;
-            }
+        // Recalculate locally because the server's open-water state is not synchronized.
+        if (!((FishingHookAccessor) bobber).autofish$calculateOpenWater(bobber.blockPosition())) {
+            notifyOpenWaterFailure(bobber);
+            return;
         }
 
         notifyOpenWaterSuccess(bobber);
-    }
-
-    private boolean isOpenWaterLayer(FishingHook bobber, BlockPos bobberPos, int yOffset) {
-        int x = bobberPos.getX();
-        int y = bobberPos.getY() + yOffset;
-        int z = bobberPos.getZ();
-        return BlockPos.betweenClosedStream(x - 2, y, z - 2, x + 2, y, z + 2).allMatch(blockPos ->
-                isFishingFluidBlock(bobber, blockPos))
-                || BlockPos.betweenClosedStream(x - 2, y, z - 2, x + 2, y, z + 2).allMatch(blockPos ->
-                isAirOrLilyPad(bobber, blockPos));
-    }
-
-    private boolean isFishingFluidBlock(FishingHook bobber, BlockPos blockPos) {
-        return isFishingFluid(bobber.level().getFluidState(blockPos));
-    }
-
-    private boolean isAirOrLilyPad(FishingHook bobber, BlockPos blockPos) {
-        Block block = bobber.level().getBlockState(blockPos).getBlock();
-        return block == Blocks.AIR || block == Blocks.LILY_PAD;
     }
 
     private void notifyOpenWaterFailure(FishingHook bobber) {
