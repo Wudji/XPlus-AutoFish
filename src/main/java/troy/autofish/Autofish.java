@@ -24,7 +24,6 @@ import net.minecraft.util.Util;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 import troy.autofish.config.Config;
 import troy.autofish.mixin.FishingHookAccessor;
@@ -262,9 +261,7 @@ public class Autofish {
             cachedFishingFluidId = fishingFluidId;
         }
 
-        Fluid fluid = state.getType();
-        Fluid sourceFluid = fluid instanceof FlowingFluid flowingFluid ? flowingFluid.getSource() : fluid;
-        return sourceFluid == cachedFishingFluid;
+        return state.getType() == cachedFishingFluid;
     }
 
     public boolean isReelInSound(Identifier soundId) {

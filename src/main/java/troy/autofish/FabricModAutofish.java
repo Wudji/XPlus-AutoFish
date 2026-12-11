@@ -54,14 +54,18 @@ public class FabricModAutofish implements ClientModInitializer {
         this.autofish = new Autofish(this);
         this.guiChecker = new GuiChecker(this);
         ClientLifecycleEvents.CLIENT_STARTED.register(client ->
-                client.getSoundManager().addListener((sound, soundEvents, range) -> autofish.handleSoundPlayback(sound)));
+                client.getSoundManager().addListener((sound, soundEvents, range, soundEngineLoaded) -> {
+                    if (soundEngineLoaded) {
+                        autofish.handleSoundPlayback(sound);
+                    }
+                }));
 
     }
 
     public void tick(Minecraft client) {
         if (this.autofish != null){
             if (autofishGuiKey.consumeClick()) {
-                client.setScreenAndShow(AutofishScreenBuilder.buildScreen(this, client.gui.screen()));
+                client.setScreenAndShow(AutofishScreenBuilder.buildScreen(client.gui.screen()));
             }
             guiChecker.toggleAutoFish(client);
             autofish.tick(client);

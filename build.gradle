@@ -46,10 +46,12 @@ tasks.named('test', Test) {
 }
 
 processResources {
-	inputs.property "version", project.version
+	inputs.properties "version": project.version, "minecraft_version": project.minecraft_version,
+			"loader_version": project.loader_version, "fabric_api_version": project.fabric_api_version,
+			"forgeconfigapiport_version": project.forgeconfigapiport_version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": inputs.properties.version
+		expand inputs.properties
 	}
 }
 

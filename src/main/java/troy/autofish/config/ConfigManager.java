@@ -2,14 +2,12 @@ package troy.autofish.config;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import fuzs.forgeconfigapiport.fabric.api.v5.ConfigRegistry;
-import fuzs.forgeconfigapiport.fabric.api.v5.ModConfigEvents;
-import net.fabricmc.loader.api.FabricLoader;
+import fuzs.forgeconfigapiport.fabric.api.v6.ConfigRegistry;
+import fuzs.forgeconfigapiport.fabric.api.v6.ModConfigEvents;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang3.tuple.Pair;
@@ -109,7 +107,6 @@ public class ConfigManager {
         Identifier id = value instanceof String string ? Identifier.tryParse(string) : null;
         return id != null && BuiltInRegistries.FLUID.getOptional(id)
                 .filter(fluid -> fluid != Fluids.EMPTY)
-                .filter(fluid -> !(fluid instanceof FlowingFluid flowingFluid) || fluid == flowingFluid.getSource())
                 .isPresent();
     }
 

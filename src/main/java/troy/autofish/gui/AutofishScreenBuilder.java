@@ -2,6 +2,9 @@ package troy.autofish.gui;
 
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import com.electronwill.nightconfig.core.UnmodifiableConfig.Entry;
+import fuzs.forgeconfigapiport.fabric.fml.config.ModConfig;
+import fuzs.forgeconfigapiport.fabric.neoforge.client.gui.ConfigurationScreen;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -22,10 +25,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import troy.autofish.FabricModAutofish;
 
 import java.util.List;
@@ -41,9 +41,9 @@ public final class AutofishScreenBuilder {
     private AutofishScreenBuilder() {
     }
 
-    public static Screen buildScreen(FabricModAutofish modAutofish, Screen parentScreen) {
+    public static Screen buildScreen(Screen parentScreen) {
         return new ConfigurationScreen(
-                FabricModAutofish.MOD_ID,
+                FabricLoader.getInstance().getModContainer(FabricModAutofish.MOD_ID).orElseThrow(),
                 parentScreen == null ? new ReturnToGameScreen() : parentScreen,
                 AutofishConfigurationSectionScreen::new
         );
@@ -158,11 +158,7 @@ public final class AutofishScreenBuilder {
         private static List<String> getFluidIds() {
             if (fluidIds == null) {
                 fluidIds = BuiltInRegistries.FLUID.keySet().stream()
-                        .filter(id -> {
-                            Fluid fluid = BuiltInRegistries.FLUID.getValue(id);
-                            return fluid != Fluids.EMPTY
-                                    && (!(fluid instanceof FlowingFluid flowingFluid) || fluid == flowingFluid.getSource());
-                        })
+                        .filter(id -> BuiltInRegistries.FLUID.getValue(id) != Fluids.EMPTY)
                         .map(Identifier::toString)
                         .sorted()
                         .toList();
@@ -190,7 +186,7 @@ public final class AutofishScreenBuilder {
             }
 
             Fluid fluid = BuiltInRegistries.FLUID.getValue(id);
-            ItemStack bucket = fluid == null ? ItemStack.EMPTY : fluid.getBucket().getDefaultInstance();
+            ItemStack bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket()).getDefaultInstance();
             if (bucket.isEmpty()) {
                 String translationKey = id.toLanguageKey("fluid");
                 if (!Language.getInstance().has(translationKey)) {
@@ -334,8 +330,7 @@ public final class AutofishScreenBuilder {
                 }
 
                 @Override
-                public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                           boolean hovered, float partialTick) {
+                public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                     graphics.centeredText(font, option.name(), getContentXMiddle(),
                             getContentYMiddle() - font.lineHeight / 2, -1);
                 }

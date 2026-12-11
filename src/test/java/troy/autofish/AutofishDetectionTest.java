@@ -174,7 +174,7 @@ class AutofishDetectionTest {
         autofish.setDetection();
         when(hook.level()).thenReturn(client.level);
         when(hook.getBoundingBox()).thenReturn(new AABB(0, 62, 0, 0.25, 62.25, 0.25));
-        when(client.level.getFluidState(any())).thenReturn(Fluids.WATER.defaultFluidState());
+        when(client.level.getFluidState(any())).thenReturn(Fluids.WATER.getFlowing(1));
         autofish.tick(client);
         autofish.timeMillis = 1000;
         autofish.handlePacket(new ClientboundSetEntityMotionPacket(10, new Vec3(0, 0.1, 0)));

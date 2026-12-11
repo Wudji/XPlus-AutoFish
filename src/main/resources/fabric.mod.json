@@ -41,7 +41,9 @@
   ],
 
   "depends": {
-    "fabric-api": ">=0.144.3",
-    "forgeconfigapiport": ">=26.1.0.1"
+    "minecraft": "~${minecraft_version}",
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${fabric_api_version}",
+    "forgeconfigapiport": ">=${forgeconfigapiport_version}"
   }
 }
