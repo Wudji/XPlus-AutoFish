@@ -33,7 +33,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 import com.wudji.xplusautofish.config.Config;
 
@@ -240,9 +239,7 @@ public class XPlusAutofish {
             cachedFishingFluidId = fishingFluidId;
         }
 
-        Fluid fluid = state.getType();
-        Fluid sourceFluid = fluid instanceof FlowingFluid flowingFluid ? flowingFluid.getSource() : fluid;
-        return sourceFluid == cachedFishingFluid;
+        return state.getType() == cachedFishingFluid;
     }
 
     public boolean isReelInSound(Identifier soundId) {

@@ -86,7 +86,11 @@ public class NeoForgedModXPlusAutofish
         this.scheduler = new AutofishScheduler(this);
         this.autofish = new XPlusAutofish(this);
         clientSetupEvent.enqueueWork(() -> Minecraft.getInstance().getSoundManager()
-                .addListener((sound, soundEvents, range) -> autofish.handleSoundPlayback(sound)));
+                .addListener((sound, soundEvents, range, soundEngineLoaded) -> {
+                    if (soundEngineLoaded) {
+                        autofish.handleSoundPlayback(sound);
+                    }
+                }));
         modContainer.registerExtensionPoint(IConfigScreenFactory.class,
                 AutoFishConfigScreen::create);
     }

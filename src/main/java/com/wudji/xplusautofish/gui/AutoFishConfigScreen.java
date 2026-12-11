@@ -22,7 +22,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
@@ -183,11 +182,7 @@ public final class AutoFishConfigScreen {
         private static List<String> getFluidIds() {
             if (fluidIds == null) {
                 fluidIds = BuiltInRegistries.FLUID.keySet().stream()
-                        .filter(id -> {
-                            Fluid fluid = BuiltInRegistries.FLUID.getValue(id);
-                            return fluid != Fluids.EMPTY
-                                    && (!(fluid instanceof FlowingFluid flowingFluid) || fluid == flowingFluid.getSource());
-                        })
+                        .filter(id -> BuiltInRegistries.FLUID.getValue(id) != Fluids.EMPTY)
                         .map(Identifier::toString)
                         .sorted()
                         .toList();
@@ -215,7 +210,7 @@ public final class AutoFishConfigScreen {
             }
 
             Fluid fluid = BuiltInRegistries.FLUID.getValue(id);
-            ItemStack bucket = fluid == null ? ItemStack.EMPTY : fluid.getBucket().getDefaultInstance();
+            ItemStack bucket = BuiltInRegistries.ITEM.getValue(fluid.getBucket()).getDefaultInstance();
             if (bucket.isEmpty()) {
                 String translationKey = id.toLanguageKey("fluid");
                 if (!Language.getInstance().has(translationKey)) {
@@ -359,8 +354,7 @@ public final class AutoFishConfigScreen {
                 }
 
                 @Override
-                public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
-                                           boolean hovered, float partialTick) {
+                public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) {
                     graphics.centeredText(font, option.name(), getContentXMiddle(),
                             getContentYMiddle() - font.lineHeight / 2, -1);
                 }

@@ -5,7 +5,6 @@ import net.neoforged.neoforge.common.TranslatableEnum;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import java.util.Locale;
@@ -191,7 +190,7 @@ public class Config {
         Identifier id = Identifier.tryParse(string);
         if (id == null) return false;
         Fluid fluid = BuiltInRegistries.FLUID.getOptional(id).orElse(Fluids.EMPTY);
-        return fluid != Fluids.EMPTY && (!(fluid instanceof FlowingFluid flowing) || fluid == flowing.getSource());
+        return fluid != Fluids.EMPTY;
     }
 
     public enum SoundDetectionSource implements TranslatableEnum {
